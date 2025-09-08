@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Game - Buah-buahan</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome untuk ikon -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            background-attachment: fixed;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(255, 94, 77, 0.2) 0%, transparent 20%),
+                radial-gradient(circle at 30% 80%, rgba(255, 154, 158, 0.2) 0%, transparent 20%),
+                radial-gradient(circle at 70% 30%, rgba(253, 228, 147, 0.2) 0%, transparent 20%),
+                radial-gradient(circle at 90% 70%, rgba(132, 250, 176, 0.2) 0%, transparent 20%);
+            z-index: -1;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .container {
+            padding: 25px;
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: blue;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            33% {
+                transform: translateY(-10px) rotate(1deg);
+            }
+
+            66% {
+                transform: translateY(10px) rotate(-1deg);
+            }
+        }
+
+        .card {
+            transition: all 0.3s ease, transform 0.5s ease, left 0.5s ease, top 0.5s ease;
+            border: none;
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .fruit-decoration {
+            position: fixed;
+            font-size: 2rem;
+            opacity: 0.15;
+            z-index: -1;
+            animation: floating 15s infinite linear;
+        }
+
+        @keyframes floating {
+            0% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+            }
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h1 class="display-4 text-primary mb-4">Memory Game - Buah-buahan 🍎</h1>
+                <p class="lead text-muted">Temukan pasangan buah yang sama!</p>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-3 col-6 mb-2">
+                <div class="card bg-info text-white">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">🎯 Langkah</h5>
+                        <h3 id="moves">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-2">
+                <div class="card bg-success text-white">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">🎉 Pasangan</h5>
+                        <h3 id="matches">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-2">
+                <div class="card bg-warning text-white">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">⏰ Waktu</h5>
+                        <h3 id="timer">00:00</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-2">
+                <div class="card bg-secondary text-white">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">⭐ Skor</h5>
+                        <h3 id="score">0</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-12 text-center">
+                <button id="startBtn" class="btn btn-primary btn-lg me-2">🎮 Mulai Game</button>
+                <button id="resetBtn" class="btn btn-secondary btn-lg">🔄 Reset</button>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-12 text-center">
+                <div class="btn-group" role="group" aria-label="Tingkat Kesulitan">
+                    <input type="radio" class="btn-check" name="difficulty" id="easy" value="6" checked>
+                    <label class="btn btn-outline-success" for="easy">😊 Mudah (6 pasang)</label>
+                    <input type="radio" class="btn-check" name="difficulty" id="medium" value="8">
+                    <label class="btn btn-outline-primary" for="medium">😐 Sedang (8 pasang)</label>
+                    <input type="radio" class="btn-check" name="difficulty" id="hard" value="10">
+                    <label class="btn btn-outline-danger" for="hard">😤 Sulit (12 pasang)</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <div id="gameBoard" class="d-flex flex-wrap justify-content-center gap-2"></div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="gameOverModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header bg-success text-white">
+                        <h5 class="modal-title">🏆 Selamat! 🎉</h5>
+                    </div>
+                    <div class="modal-body text-center">
+                        <h4>🎊 Anda Menang! 🎊</h4>
+                        <p id="finalStats"></p>
+                        <div class="mt-3">
+                            <div id="starRating" style="font-size:3rem;"></div>
+                        </div>
+                        <div class="mt-2">
+                            <span id="performanceEmoji" style="font-size: 2rem;"></span>
+                            <p id="performanceText" class="mt-2"></p>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" onclick="resetGame()">🎮 Main Lagi</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="fruit-decoration" style="top: 10%; left: 5%; animation-duration: 20s;">🍎</div>
+        <div class="fruit-decoration" style="top: 20%; left: 85%; animation-duration: 25s; animation-delay: -5s;">🍊
+        </div>
+        <div class="fruit-decoration" style="top: 40%; left: 15%; animation-duration: 18s; animation-delay: -10s;">🍌
+        </div>
+        <div class="fruit-decoration" style="top: 60%; left: 90%; animation-duration: 22s; animation-delay: -7s;">🍇
+        </div>
+        <div class="fruit-decoration" style="top: 80%; left: 8%; animation-duration: 30s; animation-delay: -15s;">🍓
+        </div>
+        <div class="fruit-decoration" style="top: 30%; left: 70%; animation-duration: 17s; animation-delay: -12s;">🥝
+        </div>
+        <div class="fruit-decoration" style="top: 70%; left: 75%; animation-duration: 28s; animation-delay: -8s;">🍍
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        class MemoryGame {
+            constructor() {
+                this.cards = [];
+                this.flippedCards = [];
+                this.matchedPairs = 0;
+                this.moves = 0;
+                this.score = 0;
+                this.timer = 0;
+                this.timerInterval = null;
+                this.gameStarted = false;
+                this.isProcessing = false;
+                this.totalPairs = 6;
+
+                this.fruitEmojis = [
+                    '🍎', '🍊', '🍌', '🍇', '🍓', '🥝',
+                    '🍑', '🍒', '🍍', '🍈',
+                    '🍉', '🍋', '🥑', '🍅', '🍐',
+                    '🥕', '🌽'
+                ];
+
+                this.initializeGame();
+                this.bindEvents();
+            }
+
+            initializeGame() {
+                this.createCards();
+                this.updateDisplay();
+            }
+
+            getDifficulty() {
+                const selected = document.querySelector('input[name="difficulty"]:checked');
+                return parseInt(selected.value);
+            }
+
+            createCards() {
+                const gameBoard = document.getElementById('gameBoard');
+                gameBoard.innerHTML = '';
+                this.cards = [];
+                this.totalPairs = this.getDifficulty();
+
+                const selectedFruits = this.getRandomFruits(this.totalPairs);
+                const cardData = [...selectedFruits, ...selectedFruits];
+
+                this.shuffleArray(cardData);
+
+                this.setGridLayout(cardData.length);
+
+                cardData.forEach((fruit, index) => {
+                    const card = this.createCardElement(fruit, index);
+                    this.cards.push({
+                        element: card,
+                        fruit: fruit,
+                        id: index,
+                        isFlipped: false,
+                        isMatched: false
+                    });
+                    gameBoard.appendChild(card);
+                });
+            }
+
+            getRandomFruits(count) {
+                const shuffled = [...this.fruitEmojis].sort(() => 0.5 - Math.random());
+                return shuffled.slice(0, count);
+            }
+
+            setGridLayout(cardCount) {
+                const gameBoard = document.getElementById('gameBoard');
+                if (cardCount <= 12) {
+                    gameBoard.style.maxWidth = '400px';
+                } else if (cardCount <= 16) {
+                    gameBoard.style.maxWidth = '500px';
+                } else {
+                    gameBoard.style.maxWidth = '600px';
+                }
+            }
+
+            createCardElement(fruit, id) {
+                const card = document.createElement('div');
+                card.className = 'card bg-primary text-white d-flex align-items-center justify-content-center border-2 shadow-sm';
+                card.style.width = '80px';
+                card.style.height = '80px';
+                card.style.cursor = 'pointer';
+                card.style.userSelect = 'none';
+                card.style.borderRadius = '15px';
+                card.style.transition = 'all 0.3s ease, transform 0.5s ease, left 0.5s ease, top 0.5s ease';
+                card.dataset.id = id;
+
+                card.innerHTML = `
+                    <div class="card-front">
+                        <span style="font-size: 2rem;">❓</span>
+                    </div>
+                    <div class="card-back d-none">
+                        <span style="font-size: 2.5rem;">${fruit}</span>
+                    </div>
+                `;
+
+                card.addEventListener('mouseenter', () => {
+                    if (!card.classList.contains('bg-success') && !this.cards[id]?.isFlipped) {
+                        card.style.transform = 'scale(1.05)';
+                    }
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'scale(1)';
+                });
+
+                card.addEventListener('click', () => this.flipCard(id));
+                return card;
+            }
+
+            shuffleArray(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+            }
+
+            flipCard(cardId) {
+                if (this.isProcessing || !this.gameStarted) return;
+
+                const card = this.cards[cardId];
+                if (card.isFlipped || card.isMatched) return;
+
+                card.isFlipped = true;
+                this.showCard(card);
+                this.flippedCards.push(card);
+
+                if (this.flippedCards.length === 2) {
+                    this.moves++;
+                    this.updateDisplay();
+                    this.checkMatch();
+                }
+            }
+
+            showCard(card) {
+                const front = card.element.querySelector('.card-front');
+                const back = card.element.querySelector('.card-back');
+
+                front.classList.add('d-none');
+                back.classList.remove('d-none');
+                card.element.classList.remove('bg-primary');
+                card.element.classList.add('bg-info');
+                card.element.style.transform = 'scale(1.1)';
+
+                setTimeout(() => {
+                    card.element.style.transform = 'scale(1)';
+                }, 200);
+            }
+
+            hideCard(card) {
+                const front = card.element.querySelector('.card-front');
+                const back = card.element.querySelector('.card-back');
+
+                front.classList.remove('d-none');
+                back.classList.add('d-none');
+                card.element.classList.remove('bg-info', 'bg-success');
+                card.element.classList.add('bg-primary');
+                card.isFlipped = false;
+            }
+
+            checkMatch() {
+                this.isProcessing = true;
+                const [card1, card2] = this.flippedCards;
+
+                setTimeout(() => {
+                    if (card1.fruit === card2.fruit) {
+                        this.matchCards(card1, card2);
+                        this.matchedPairs++;
+                        this.score += this.calculateMatchScore();
+                        this.updateDisplay();
+                        this.showMatchAnimation(card1, card2);
+
+                        if (this.matchedPairs === this.totalPairs) {
+                            setTimeout(() => this.gameWon(), 500);
+                        }
+                    } else {
+                        this.shakeCards(card1, card2);
+                        setTimeout(() => {
+                            this.hideCard(card1);
+                            this.hideCard(card2);
+                        }, 600);
+                    }
+
+                    this.flippedCards = [];
+                    this.isProcessing = false;
+                }, 1000);
+            }
+
+            calculateMatchScore() {
+                const baseScore = 100;
+                const difficultyMultiplier = this.totalPairs / 6;
+                const speedBonus = Math.max(0, 50 - this.timer);
+                return Math.round(baseScore * difficultyMultiplier + speedBonus);
+            }
+
+            matchCards(card1, card2) {
+                card1.isMatched = true;
+                card2.isMatched = true;
+
+                card1.element.classList.remove('bg-info');
+                card1.element.classList.add('bg-success');
+                card2.element.classList.remove('bg-info');
+                card2.element.classList.add('bg-success');
+            }
+
+            showMatchAnimation(card1, card2) {
+                [card1, card2].forEach(card => {
+                    card.element.style.animation = 'pulse 0.5s ease-in-out';
+                    setTimeout(() => {
+                        card.element.style.animation = '';
+                    }, 500);
+                });
+            }
+
+            shakeCards(card1, card2) {
+                [card1, card2].forEach(card => {
+                    card.element.style.animation = 'shake 0.5s ease-in-out';
+                    setTimeout(() => {
+                        card.element.style.animation = '';
+                    }, 500);
+                });
+            }
+
+            async startGameAnimation() {
+                this.isProcessing = true;
+
+                // Show all cards
+                this.cards.forEach(card => this.showCard(card));
+
+                // Wait for 1 second
+                await new Promise(resolve => setTimeout(resolve, 1000));
+
+                // Shuffle animation
+                const gameBoard = document.getElementById('gameBoard');
+                const cardElements = this.cards.map(card => card.element);
+                const positions = cardElements.map(card => {
+                    const rect = card.getBoundingClientRect();
+                    return { x: rect.left, y: rect.top };
+                });
+
+                // Shuffle card data
+                const cardData = this.cards.map(card => card.fruit);
+                this.shuffleArray(cardData);
+
+                // Update card fruits and positions
+                this.cards.forEach((card, index) => {
+                    card.fruit = cardData[index];
+                    const back = card.element.querySelector('.card-back span');
+                    back.textContent = cardData[index];
+                });
+
+                // Temporarily set gameBoard to relative positioning for absolute card movement
+                gameBoard.style.position = 'relative';
+                cardElements.forEach((card, index) => {
+                    card.style.position = 'absolute';
+                    card.style.left = `${positions[index].x - gameBoard.getBoundingClientRect().left}px`;
+                    card.style.top = `${positions[index].y - gameBoard.getBoundingClientRect().top}px`;
+                });
+
+                // Animate to new positions
+                const newPositions = cardElements.map((_, index) => {
+                    const newIndex = this.cards.findIndex(card => card.element === cardElements[index]);
+                    return positions[newIndex];
+                });
+
+                cardElements.forEach((card, index) => {
+                    card.style.left = `${newPositions[index].x - gameBoard.getBoundingClientRect().left}px`;
+                    card.style.top = `${newPositions[index].y - gameBoard.getBoundingClientRect().top}px`;
+                });
+
+                // Wait for shuffle animation to complete
+                await new Promise(resolve => setTimeout(resolve, 500));
+
+                // Hide all cards
+                this.cards.forEach(card => {
+                    this.hideCard(card);
+                    card.element.style.position = '';
+                    card.element.style.left = '';
+                    card.element.style.top = '';
+                });
+
+                gameBoard.style.position = '';
+                this.isProcessing = false;
+            }
+
+            async startGame() {
+                this.gameStarted = true;
+                await this.startGameAnimation();
+                this.startTimer();
+                document.getElementById('startBtn').disabled = true;
+                document.querySelectorAll('input[name="difficulty"]').forEach(input => {
+                    input.disabled = true;
+                });
+            }
+
+            startTimer() {
+                this.timerInterval = setInterval(() => {
+                    this.timer++;
+                    this.updateDisplay();
+                }, 1000);
+            }
+
+            stopTimer() {
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = null;
+                }
+            }
+
+            formatTime(seconds) {
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }
+
+            updateDisplay() {
+                document.getElementById('moves').textContent = this.moves;
+                document.getElementById('matches').textContent = `${this.matchedPairs}/${this.totalPairs}`;
+                document.getElementById('timer').textContent = this.formatTime(this.timer);
+                document.getElementById('score').textContent = this.score;
+            }
+
+            gameWon() {
+                this.stopTimer();
+                this.gameStarted = false;
+
+                const timeBonus = Math.max(0, (this.totalPairs * 30) - this.timer);
+                const moveBonus = Math.max(0, (this.totalPairs * 3 - this.moves) * 10);
+                this.score += timeBonus + moveBonus;
+
+                this.updateDisplay();
+                this.showGameOverModal();
+            }
+
+            getPerformanceRating() {
+                const idealMoves = this.totalPairs * 2;
+                const idealTime = this.totalPairs * 15;
+                if (this.moves <= idealMoves && this.timer <= idealTime) {
+                    return { emoji: '🏆', text: 'Performa Luar Biasa!' };
+                } else if (this.moves <= idealMoves * 1.5 && this.timer <= idealTime * 1.5) {
+                    return { emoji: '🥈', text: 'Performa Sangat Baik!' };
+                } else {
+                    return { emoji: '🥉', text: 'Performa Baik!' };
+                }
+            }
+
+            getstarRating() {
+                const idealMoves = this.totalPairs * 2;
+                const idealTime = this.totalPairs * 15;
+                let stars = 1;
+                if (this.moves <= idealMoves * 1.5 && this.timer <= idealTime * 1.5) {
+                    stars = 2;
+                }
+                if (this.moves <= idealMoves && this.timer <= idealTime) {
+                    stars = 3;
+                }
+                return stars;
+            }
+
+            generateStardisplay(starCount) {
+                let starDisplay = '';
+                for (let i = 0; i < starCount; i++) {
+                    starDisplay += '⭐';
+                }
+                return starDisplay;
+            }
+
+            showGameOverModal() {
+                const performance = this.getPerformanceRating();
+                const starCount = this.getstarRating();
+                const difficultyText = this.totalPairs === 6 ? 'mudah' :
+                    this.totalPairs === 8 ? 'sedang' : 'sulit';
+
+                const finalStats = document.getElementById('finalStats');
+                finalStats.innerHTML = `
+                    <strong>🎯 Statistik Akhir:</strong><br>
+                    <div class="mt-2">
+                        <span class="badge bg-info">Tingkat: ${difficultyText}</span><br>
+                        ⏰ Waktu: ${this.formatTime(this.timer)}<br>
+                        🎯 Langkah: ${this.moves}<br>
+                        ⭐ Skor: ${this.score}
+                    </div>
+                `;
+
+                document.getElementById('starRating').innerHTML = this.generateStardisplay(starCount);
+                document.getElementById('performanceEmoji').textContent = performance.emoji;
+                document.getElementById('performanceText').textContent = performance.text;
+
+                const gameOverModal = new bootstrap.Modal(document.getElementById('gameOverModal'));
+                gameOverModal.show();
+            }
+
+            resetGame() {
+                this.stopTimer();
+                this.cards = [];
+                this.flippedCards = [];
+                this.matchedPairs = 0;
+                this.moves = 0;
+                this.score = 0;
+                this.timer = 0;
+                this.gameStarted = false;
+                this.isProcessing = false;
+
+                document.getElementById('startBtn').disabled = false;
+                document.querySelectorAll('input[name="difficulty"]').forEach(input => {
+                    input.disabled = false;
+                });
+
+                this.createCards();
+                this.updateDisplay();
+
+                const modal = bootstrap.Modal.getInstance(document.getElementById('gameOverModal'));
+                if (modal) {
+                    modal.hide();
+                }
+            }
+
+            bindEvents() {
+                document.getElementById('startBtn').addEventListener('click', () => {
+                    this.startGame();
+                });
+
+                document.getElementById('resetBtn').addEventListener('click', () => {
+                    this.resetGame();
+                });
+
+                document.querySelectorAll('input[name="difficulty"]').forEach(input => {
+                    input.addEventListener('change', () => {
+                        if (!this.gameStarted) {
+                            this.createCards();
+                            this.updateDisplay();
+                        }
+                    });
+                });
+            }
+        }
+
+        let game;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            game = new MemoryGame();
+
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes shake {
+                    0%, 100% { transform: translateX(0); }
+                    25% { transform: translateX(-5px); }
+                    75% { transform: translateX(5px); }
+                }
+                
+                @keyframes pulse {
+                    0% { transform: scale(1); }
+                    50% { transform: scale(1.1); }
+                    100% { transform: scale(1); }
+                }
+            `;
+            document.head.appendChild(style);
+        });
+
+        function resetGame() {
+            game.resetGame();
+        }
+    </script>
+</body>
+
+</html>
